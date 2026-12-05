@@ -5,6 +5,9 @@ import { X, MapPin, Phone, Globe, Clock, Star, Send, Loader2, Search, ChevronDow
 import type { Place, PlaceCategory } from "@/types/places";
 import { PLACE_CATEGORY_LABELS, PLACE_CATEGORY_COLORS, VISIBLE_CATEGORIES } from "@/types/places";
 import { useSession } from "@/lib/useSession";
+import { signInWithGoogle } from "@/lib/sign-in";
+import { track } from "@/lib/analytics";
+import { clearAddDraft, clearAddReopen, markAddReopen, readAddDraft, saveAddDraft } from "@/lib/add-place-draft";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -43,6 +46,26 @@ function StarInput({ value, onChange }: { value: number; onChange: (v: number) =
   );
 }
 
+interface Draft {
+  location: { lon: number; lat: number } | null;
+  locationLabel: string;
+  name: string;
+  category: PlaceCategory | null;
+  address: string;
+  description: string;
+  phone: string;
+  website: string;
+  hours: string;
+  showMoreFields: boolean;
+  isPrivate: boolean;
+  consentContact: string;
+  showReview: boolean;
+  reviewRating: number;
+  reviewText: string;
+  reviewAnonymous: boolean;
+  reviewerName: string;
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export interface AddPlaceModalProps {
@@ -53,14 +76,15 @@ export interface AddPlaceModalProps {
 }
 
 export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }: AddPlaceModalProps) {
-  const { user, session } = useSession();
+  const { user, session, loading } = useSession();
+  const [draft] = useState(() => readAddDraft<Draft>());
 
   // Location state — can come from initialLocation (pin) or from geocode search
   const [resolvedLocation, setResolvedLocation] = useState<{ lon: number; lat: number } | null>(
-    initialLocation ?? null
+    initialLocation ?? draft.location ?? null
   );
   const [locationLabel, setLocationLabel] = useState<string>(
-    initialLocation ? `${initialLocation.lat.toFixed(5)}, ${initialLocation.lon.toFixed(5)}` : ""
+    initialLocation ? `${initialLocation.lat.toFixed(5)}, ${initialLocation.lon.toFixed(5)}` : draft.locationLabel ?? ""
   );
 
   // Sync when parent passes a new pin location (after map pick)
@@ -116,27 +140,27 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
   };
 
   // Form state
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState<PlaceCategory | null>(null);
-  const [address, setAddress] = useState("");
-  const [description, setDescription] = useState("");
-  const [phone, setPhone] = useState("");
-  const [website, setWebsite] = useState("");
-  const [hours, setHours] = useState("");
-  const [showMoreFields, setShowMoreFields] = useState(false);
+  const [name, setName] = useState(draft.name ?? "");
+  const [category, setCategory] = useState<PlaceCategory | null>(draft.category ?? null);
+  const [address, setAddress] = useState(draft.address ?? "");
+  const [description, setDescription] = useState(draft.description ?? "");
+  const [phone, setPhone] = useState(draft.phone ?? "");
+  const [website, setWebsite] = useState(draft.website ?? "");
+  const [hours, setHours] = useState(draft.hours ?? "");
+  const [showMoreFields, setShowMoreFields] = useState(draft.showMoreFields ?? false);
   // A private person (babysitter, caregiver) is saved hidden until she agrees; we need a way to ask her
-  const [isPrivate, setIsPrivate] = useState(false);
-  const [consentContact, setConsentContact] = useState("");
+  const [isPrivate, setIsPrivate] = useState(draft.isPrivate ?? false);
+  const [consentContact, setConsentContact] = useState(draft.consentContact ?? "");
   const [savedHidden, setSavedHidden] = useState(false);
   const [savedHeld, setSavedHeld] = useState(false); // a normal place the automatic check held for a quick look
   const isPrivatePerson = category === "kids" && isPrivate;
 
   // Review
-  const [showReview, setShowReview] = useState(false);
-  const [reviewRating, setReviewRating] = useState(0);
-  const [reviewText, setReviewText] = useState("");
-  const [reviewAnonymous, setReviewAnonymous] = useState(true);
-  const [reviewerName, setReviewerName] = useState("");
+  const [showReview, setShowReview] = useState(draft.showReview ?? false);
+  const [reviewRating, setReviewRating] = useState(draft.reviewRating ?? 0);
+  const [reviewText, setReviewText] = useState(draft.reviewText ?? "");
+  const [reviewAnonymous, setReviewAnonymous] = useState(draft.reviewAnonymous ?? true);
+  const [reviewerName, setReviewerName] = useState(draft.reviewerName ?? "");
 
   // Submission
   const [submitting, setSubmitting] = useState(false);
@@ -144,6 +168,41 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
 
   const canSubmit = name.trim().length > 0 && category !== null && !submitting
     && (isPrivatePerson ? consentContact.trim().length > 0 : resolvedLocation !== null);
+
+  const signedOut = !loading && !user;
+  const missing = [
+    !isPrivatePerson && !resolvedLocation ? "מיקום" : null,
+    !name.trim() ? "שם המקום" : null,
+    !category ? "קטגוריה" : null,
+    isPrivatePerson && !consentContact.trim() ? "מייל או טלפון לבקשת הסכמה" : null,
+  ].filter(Boolean) as string[];
+
+  const keepDraft = () => saveAddDraft({
+    location: resolvedLocation, locationLabel, name, category, address, description, phone, website, hours,
+    showMoreFields, isPrivate, consentContact, showReview, reviewRating, reviewText, reviewAnonymous, reviewerName,
+  } satisfies Draft);
+
+  const startSignIn = () => {
+    keepDraft();
+    markAddReopen();
+    track("add_place_signin_click", undefined, null);
+    void signInWithGoogle("/");
+  };
+
+  // Signed in without a reload (Google's window on our page): nothing to reopen later
+  useEffect(() => { if (user) clearAddReopen(); }, [user]);
+
+  // The send button never does nothing: it signs in, says what is missing, or sends
+  const handleSend = () => {
+    if (loading || submitting) return;
+    if (!user) { startSignIn(); return; }
+    if (missing.length > 0) {
+      track("add_place_missing", { fields: missing }, null);
+      setError(`כדי לשלוח חסר: ${missing.join(", ")}`);
+      return;
+    }
+    void submit();
+  };
 
   const submit = useCallback(async () => {
     if (!canSubmit || !user || !session) return;
@@ -174,10 +233,14 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "שגיאה בשמירה");
+      track("add_place_sent", { category: category ?? "" }, null);
+      clearAddDraft();
       if (data.hidden) { setSavedHeld(!!data.held); setSavedHidden(true); return; }
       onSuccess(data.place as Place);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "שגיאה");
+      const message = e instanceof Error ? e.message : "שגיאה";
+      track("add_place_failed", { message }, null);
+      setError(message);
     } finally {
       setSubmitting(false);
     }
@@ -217,15 +280,27 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
         <h2 className="font-hebrew font-bold" style={{ fontSize: 16, color: "#0A2B6B", }}>
           הוסף מקום
         </h2>
-        <button type="button" onClick={submit} disabled={!canSubmit}
+        <button type="button" onClick={handleSend} disabled={loading || submitting}
           className="flex items-center gap-1.5 font-hebrew font-bold"
-          style={{ padding: "8px 18px", borderRadius: 12, fontSize: 13, border: "none", cursor: canSubmit ? "pointer" : "not-allowed", background: canSubmit ? "linear-gradient(135deg, #0A2B6B, #1F5BB5)" : "#C5CDD8", color: "#fff" }}>
-          {submitting ? <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" /> : <><Send style={{ width: 13, height: 13 }} />שלח</>}
+          style={{ padding: "8px 18px", borderRadius: 12, fontSize: 13, border: "none", cursor: "pointer", background: signedOut || canSubmit ? "linear-gradient(135deg, #0A2B6B, #1F5BB5)" : "#C5CDD8", color: "#fff" }}>
+          {submitting ? <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" /> : <><Send style={{ width: 13, height: 13 }} />{signedOut ? "התחברות" : "שלח"}</>}
         </button>
       </div>
 
       {/* Scrollable form */}
       <div className="flex-1 overflow-y-auto" style={{ padding: "20px 20px 48px" }}>
+
+        {signedOut && (
+          <div className="mb-4 rounded-xl p-3" style={{ background: "#FFF8E6", border: "1px solid #F2D9A0" }}>
+            <p className="font-hebrew text-sm font-semibold" style={{ color: "#0A2B6B", lineHeight: 1.6 }}>
+              כדי להוסיף מקום צריך להתחבר עם Google. מה שכבר כתבתם יישמר.
+            </p>
+            <button type="button" onClick={startSignIn} className="font-hebrew font-bold w-full mt-2"
+              style={{ padding: "11px 0", borderRadius: 12, background: "linear-gradient(135deg, #0A2B6B, #1F5BB5)", color: "#fff", fontSize: 14, border: "none", cursor: "pointer" }}>
+              התחברות עם Google
+            </button>
+          </div>
+        )}
 
         {/* ── Location (none for a private person: we never show where she lives) ── */}
         {!isPrivatePerson && <div className="mb-4">
@@ -279,7 +354,7 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
               )}
 
               {/* Pin on map fallback */}
-              <button type="button" onClick={onPickPin}
+              <button type="button" onClick={() => { keepDraft(); onPickPin(); }}
                 className="flex items-center gap-1.5 font-hebrew font-semibold mt-2"
                 style={{ fontSize: 12, color: "#1F5BB5", background: "none", border: "none", cursor: "pointer", padding: "4px 0" }}>
                 <MapPin style={{ width: 13, height: 13 }} />
@@ -418,7 +493,12 @@ export function AddPlaceModal({ initialLocation, onClose, onSuccess, onPickPin }
         </div>
 
         {error && <p className="font-hebrew text-sm mt-3" style={{ color: "#C53030" }}>{error}</p>}
-        {!user && <p className="font-hebrew text-sm text-center mt-4" style={{ color: "#8A95A8" }}>יש להתחבר כדי להוסיף מקום</p>}
+        {signedOut && (
+          <button type="button" onClick={startSignIn} className="font-hebrew font-bold w-full mt-4"
+            style={{ padding: "12px 0", borderRadius: 14, background: "linear-gradient(135deg, #0A2B6B, #1F5BB5)", color: "#fff", fontSize: 14, border: "none", cursor: "pointer" }}>
+            התחברות עם Google כדי לשלוח
+          </button>
+        )}
       </div>
     </div>
   );

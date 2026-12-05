@@ -5,6 +5,7 @@ import { MapContainer } from "@/components/map/MapContainer";
 import { AuthButton } from "@/components/auth/AuthButton";
 import { ConnectionGate, SKIP_LOGIN_STORAGE_KEY } from "@/components/auth/ConnectionGate";
 import { signInWithGoogle, takeReturnPath } from "@/lib/sign-in";
+import { takeAddReopen } from "@/lib/add-place-draft";
 import { IntroOverlay, INTRO_SEEN_STORAGE_KEY } from "@/components/home/IntroOverlay";
 import { PlaceFeedPanel } from "@/components/places/PlaceFeedPanel";
 import { CategoryTabs, FilterPills } from "@/components/places/CategoryFilterBar";
@@ -576,6 +577,9 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
     })();
     return () => { cancelled = true; };
   }, [user]);
+
+  // Back from signing in with a full page reload: reopen "add a place" (what was typed is restored)
+  useEffect(() => { if (takeAddReopen()) setShowAddModal(true); }, []);
 
   // Open add modal immediately — no pin-picking required first
   const startAddFlow = useCallback(() => {
