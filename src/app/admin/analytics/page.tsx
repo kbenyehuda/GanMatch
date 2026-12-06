@@ -464,9 +464,9 @@ export default function AdminAnalyticsPage() {
             <Section title="New features" hint="Counted since the tracking fix on 21 Nov, so earlier days show 0">
               <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
                 <div className="rounded border p-2"><div>🔔 Spot alert taps</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("spot_alert_click").count}</div>{ev("spot_alert_click").people} people</div>
-                <div className="rounded border p-2"><div>In-app browser sheet shown</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("inapp_sheet_shown").count}</div>{ev("inapp_sheet_open_chrome").count} open Chrome · {ev("inapp_sheet_copy").count} copy · {ev("inapp_sheet_try_anyway").count} try anyway</div>
+                <div className="rounded border p-2"><div>In-app browser sheet shown</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("inapp_sheet_shown").count}</div>{ev("inapp_sheet_open_chrome").count} open Chrome · {ev("inapp_sheet_copy").count} copy</div>
                 <div className="rounded border p-2"><div>&quot;Add more details&quot; offer</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("add_more_offer_shown").count} → {ev("add_more_offer_click").count}</div>shown → tapped · {ev("add_more_expand").count} expanded to the full form</div>
-                <div className="rounded border p-2"><div>Signed in</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("signed_in").people}</div>people in this range</div>
+                <div className="rounded border p-2"><div>Signed in</div><div className="text-2xl font-bold text-[#0A2B6B]">{ev("signed_in").people}</div>people in this range · {ev("sign_in_failed").count} failed · {ev("sign_in_closed").count} closed Google&apos;s window</div>
               </div>
             </Section>
 
@@ -700,6 +700,7 @@ export default function AdminAnalyticsPage() {
                   {r.meta?.name ? <span className="text-gray-600" dir="auto">· {r.meta.name}</span> : null}
                   {r.meta?.q ? <span className="text-gray-600" dir="auto">· &quot;{r.meta.q}&quot;{r.meta.results === 0 ? " (no results)" : ""}</span> : null}
                   {r.event === "filter_changed" && Array.isArray(r.meta?.labels) ? <span className="text-gray-600" dir="auto">· {r.meta?.label}: {(r.meta?.labels as string[]).join(", ")}</span> : null}
+                  {(r.event === "sign_in_failed" || r.event === "sign_in_redirect") && r.meta?.reason ? <span className="text-gray-600">· {String(r.meta.reason)}</span> : null}
                   {r.event === "category_selected" && r.meta?.category ? <span className="text-gray-600">· {categoryLabel(r.meta.category)}</span> : null}
                   {r.event === "app_open" && (r.meta?.src || r.meta?.ref) ? <span className="text-gray-600" dir="auto">· from {r.meta.src || r.meta.ref}</span> : null}
                 </li>

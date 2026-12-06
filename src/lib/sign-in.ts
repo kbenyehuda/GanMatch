@@ -28,6 +28,7 @@ type GisPromptNotification = {
   isNotDisplayed?: () => boolean;
   isSkippedMoment?: () => boolean;
   getSkippedReason?: () => string;
+  getNotDisplayedReason?: () => string;
 };
 type GisId = {
   initialize: (cfg: Record<string, unknown>) => void;
@@ -95,6 +96,8 @@ async function initGoogle(gis: GisId, onError?: () => void): Promise<void> {
       });
       if (error) {
         console.error("[sign-in] signInWithIdToken failed", error);
+        clearSigningIn();
+        trackFailure("token", error.message);
         onError?.();
       }
     },
@@ -107,6 +110,17 @@ function markSigningIn() {
   } catch {}
 }
 
+function clearSigningIn() {
+  try {
+    window.sessionStorage.removeItem(SIGNING_IN_KEY);
+  } catch {}
+}
+
+/** Why a sign-in didn't finish, for the analytics page. */
+function trackFailure(stage: string, reason: string) {
+  track("sign_in_failed", { stage, reason }, null);
+}
+
 /** The old full-page redirect through Supabase. */
 async function redirectSignIn(returnTo?: string): Promise<void> {
   if (!supabase) return;
@@ -115,10 +129,14 @@ async function redirectSignIn(returnTo?: string): Promise<void> {
     if (here !== "/") window.sessionStorage.setItem(RETURN_KEY, here);
   } catch {}
   markSigningIn();
-  await supabase.auth.signInWithOAuth({
+  const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: window.location.origin },
   });
+  if (error) {
+    clearSigningIn();
+    trackFailure("redirect_start", error.message);
+  }
 }
 
 /**
@@ -135,9 +153,9 @@ function inHomeScreenApp(): boolean {
   }
 }
 
-const inAppListeners = new Set<(info: { returnTo?: string }) => void>();
+const inAppListeners = new Set<() => void>();
 /** The "open in your real browser" sheet listens here. Returns an unsubscribe function. */
-export function onInAppSignInBlocked(fn: (info: { returnTo?: string }) => void): () => void {
+export function onInAppSignInBlocked(fn: () => void): () => void {
   inAppListeners.add(fn);
   return () => { inAppListeners.delete(fn); };
 }
@@ -148,13 +166,13 @@ export function onInAppSignInBlocked(fn: (info: { returnTo?: string }) => void):
  * to the redirect.
  * @param returnTo page to come back to after a redirect; defaults to the current page.
  */
-export async function signInWithGoogle(returnTo?: string, opts?: { force?: boolean }): Promise<void> {
+export async function signInWithGoogle(returnTo?: string): Promise<void> {
   if (!supabase || typeof window === "undefined") return;
   // Inside Facebook / Instagram / WhatsApp's own browser Google often refuses to sign in:
-  // ask them to open the real browser first (they can still try here from the sheet).
-  if (!opts?.force && inAppListeners.size > 0 && isInAppBrowser()) {
+  // show how to open the real browser instead.
+  if (inAppListeners.size > 0 && isInAppBrowser()) {
     track("sign_in_inapp_sheet", undefined, null);
-    inAppListeners.forEach((fn) => fn({ returnTo }));
+    inAppListeners.forEach((fn) => fn());
     return;
   }
   const standalone = inHomeScreenApp();
@@ -163,7 +181,10 @@ export async function signInWithGoogle(returnTo?: string, opts?: { force?: boole
   if (standalone) return redirectSignIn(returnTo);
 
   const gis = await loadGoogleSignIn();
-  if (!gis) return redirectSignIn(returnTo);
+  if (!gis) {
+    track("sign_in_redirect", { reason: "google_script_unavailable" }, null);
+    return redirectSignIn(returnTo);
+  }
 
   await initGoogle(gis, () => void redirectSignIn(returnTo));
   gis.prompt((n) => {
@@ -171,7 +192,10 @@ export async function signInWithGoogle(returnTo?: string, opts?: { force?: boole
     const reason = n.getSkippedReason?.();
     const userClosed = reason === "user_cancel" || reason === "tap_outside";
     if (n.isNotDisplayed?.() || (n.isSkippedMoment?.() && !userClosed)) {
+      track("sign_in_redirect", { reason: n.getNotDisplayedReason?.() ?? reason ?? "window_not_shown" }, null);
       void redirectSignIn(returnTo);
+    } else if (userClosed) {
+      track("sign_in_closed", { reason }, null);
     }
   });
 }
