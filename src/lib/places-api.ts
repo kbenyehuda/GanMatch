@@ -65,25 +65,3 @@ export async function fetchReviewTags(): Promise<Record<string, string[]>> {
     return {};
   }
 }
-
-export async function searchPlaces(
-  q: string,
-  options?: { limit?: number; categories?: string[] }
-): Promise<Partial<Place>[]> {
-  if (q.trim().length < 2) return [];
-
-  const params = new URLSearchParams({ q: q.trim() });
-  if (options?.limit) params.set("limit", String(options.limit));
-  if (options?.categories?.length) {
-    params.set("categories", options.categories.join(","));
-  }
-
-  const res = await fetch(`/api/places/search?${params}`, { cache: "no-store" });
-  if (!res.ok) {
-    console.error("[GiveMyTime] searchPlaces error:", res.status);
-    return [];
-  }
-
-  const data = (await res.json()) as { places: Partial<Place>[] };
-  return data.places ?? [];
-}

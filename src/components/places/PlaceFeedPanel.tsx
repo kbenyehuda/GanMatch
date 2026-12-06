@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, X, ChevronDown, Loader2, LogOut, LogIn, Heart, Smartphone } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, X, ChevronDown, LogOut, LogIn, Heart, Smartphone } from "lucide-react";
 import { isAppAdded, checkAlreadyInstalled, onInstallAvailabilityChange, requestInstallBanner } from "@/lib/install-prompt";
 import type { Place, PlaceCategory } from "@/types/places";
-import { searchPlaces } from "@/lib/places-api";
+import { searchPlacesByText } from "@/lib/place-search";
 import { PlaceCard } from "./PlaceCard";
 import { CategoryTabs, FilterPills } from "./CategoryFilterBar";
 import type { Facet } from "./filter-facets";
@@ -198,8 +198,6 @@ export function PlaceFeedPanel({
     setInternalSearchQuery(q);
     onSearchQueryChange?.(q);
   };
-  const [apiSearchResults, setApiSearchResults] = useState<Place[] | null>(null);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [showSortSheet, setShowSortSheet] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   // Hidden once the app is on the home screen (running from it, added from this browser, or she said so)
@@ -211,7 +209,6 @@ export function PlaceFeedPanel({
   }, []);
   useBackClose(showSortSheet, () => setShowSortSheet(false));
   useBackClose(showProfileMenu, () => setShowProfileMenu(false));
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const greeting = useMemo(() => getGreeting(), []);
   const userInitial = user?.email?.[0]?.toUpperCase() ?? "א";
@@ -223,30 +220,11 @@ export function PlaceFeedPanel({
     await supabase.auth.signOut();
   };
 
-  // Search
-  useEffect(() => {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    if (searchQuery.trim().length < 2) { setApiSearchResults(null); setSearchLoading(false); return; }
-    setSearchLoading(true);
-    searchTimerRef.current = setTimeout(async () => {
-      try {
-        const results = await searchPlaces(searchQuery.trim(), { limit: 30 });
-        setApiSearchResults(results as Place[]);
-      } catch { setApiSearchResults(null); }
-      finally { setSearchLoading(false); }
-    }, 350);
-    return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
-  }, [searchQuery]);
-
-  const visiblePlaces = useMemo(() => {
-    if (apiSearchResults !== null) return sortPlaces(apiSearchResults, sort, userLocation);
-    let result = places;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(p => p.name.toLowerCase().includes(q) || p.address?.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q));
-    }
-    return sortPlaces(result, sort, userLocation);
-  }, [places, sort, searchQuery, apiSearchResults, userLocation]);
+  // Search runs on the places already loaded, with the same matching as the map (see place-search.ts).
+  const visiblePlaces = useMemo(
+    () => searchPlacesByText(sortPlaces(places, sort, userLocation), searchQuery),
+    [places, sort, searchQuery, userLocation]
+  );
 
   const searching = searchQuery.trim() !== "";
 
@@ -384,10 +362,8 @@ export function PlaceFeedPanel({
         <div style={{ margin: "6px 0 12px" }}>
           <div className="flex items-center justify-between">
             <h3 className="font-hebrew flex items-center gap-1.5" style={{ fontSize: 13, fontWeight: 800, color: "#0F1A2E" }}>
-              {apiSearchResults !== null ? "תוצאות חיפוש" : "המלצות קרוב אליך"}
-              {searchLoading ? (
-                <Loader2 style={{ width: 12, height: 12, color: "#8A95A8" }} className="animate-spin" />
-              ) : visiblePlaces.length > 0 && (
+              {searching ? "תוצאות חיפוש" : "המלצות קרוב אליך"}
+              {visiblePlaces.length > 0 && (
                 <span style={{ color: "#8A95A8", fontWeight: 500 }}>({visiblePlaces.length})</span>
               )}
             </h3>

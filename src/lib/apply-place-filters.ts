@@ -1,6 +1,7 @@
 import type { Place } from "@/types/places";
 import type { PlaceFilters } from "@/types/place-filters";
 import { factById, placeHasFact, placeMatchesPick } from "@/lib/place-facts";
+import { placeMatchesSearch } from "@/lib/place-search";
 
 export const KIDS_GAN_TYPE = "גני ילדים";
 
@@ -47,12 +48,8 @@ export function applyPlaceFilters(
   if (filters.min_rating != null)
     result = result.filter((p) => p.avg_rating != null && p.avg_rating >= filters.min_rating!);
   if (filters.search_query?.trim()) {
-    const q = filters.search_query.toLowerCase();
-    result = result.filter((p) =>
-      p.name.toLowerCase().includes(q) ||
-      p.address?.toLowerCase().includes(q) ||
-      p.description?.toLowerCase().includes(q)
-    );
+    const q = filters.search_query;
+    result = result.filter((p) => placeMatchesSearch(p, q));
   }
   // Kids-specific
   if (filters.kids_specialty?.length)
