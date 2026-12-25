@@ -260,7 +260,7 @@ export function PlaceFeedPanel({
       {/* ── Topbar ──────────────────────────────────────────────────────────── */}
       <div style={{ background: "#fff", flexShrink: 0, padding: "6px 20px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div className="flex items-center gap-2">
-          <img src="/app-icon.png" alt="GanMatch" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.12)" }} />
+          <img src="/app-icon.png" alt="GiveMyTime" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.12)" }} />
           <div className="font-hebrew" style={{ fontSize: 17, fontWeight: 800, color: "#0A2B6B" }}>{greeting}</div>
         </div>
         <div className="relative shrink-0 flex items-center gap-2">

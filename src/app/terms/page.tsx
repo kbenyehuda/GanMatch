@@ -4,8 +4,8 @@ import { LegalPage, Section, List, P, SITE_OWNER } from "@/components/legal/Lega
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "תנאי שימוש | GanMatch",
-  description: "תנאי השימוש של GanMatch: מה יש באתר, כללים לביקורות, דיווח והסרה.",
+  title: "תנאי שימוש | GiveMyTime",
+  description: "תנאי השימוש של GiveMyTime: מה יש באתר, כללים לביקורות, דיווח והסרה.",
 };
 
 // From docs/legal/terms.he.md (2026-10-30).
@@ -14,7 +14,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="תנאי שימוש" updated="7 בנובמבר 2026">
       <P>
-        ברוכים הבאים ל-GanMatch, אתר קהילתי חינמי למציאת מקומות ונותני שירות בגבעתיים. האתר הוא פרויקט פרטי של {SITE_OWNER}.
+        ברוכים הבאים ל-GiveMyTime, אתר קהילתי חינמי למציאת מקומות ונותני שירות בגבעתיים. האתר הוא פרויקט פרטי של {SITE_OWNER}.
         השימוש באתר כפוף לתנאים האלה ול<Link href="/privacy" style={{ color: "#1F5BB5", fontWeight: 700 }}>מדיניות הפרטיות</Link>.
         אם אתם לא מסכימים להם, אנא אל תשתמשו באתר.
       </P>

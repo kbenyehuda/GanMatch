@@ -3,8 +3,8 @@ import { LegalPage, Section, List, P, SITE_OWNER } from "@/components/legal/Lega
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "מדיניות פרטיות | GanMatch",
-  description: "איזה מידע נאסף ב-GanMatch, למה, איפה הוא נשמר, ומה אפשר לבקש.",
+  title: "מדיניות פרטיות | GiveMyTime",
+  description: "איזה מידע נאסף ב-GiveMyTime, למה, איפה הוא נשמר, ומה אפשר לבקש.",
 };
 
 // From docs/legal/privacy-policy.he.md, adjusted to what is true today (2026-10-30).
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="מדיניות פרטיות" updated="18 בנובמבר 2026">
       <P>
-        GanMatch (‏givemytimeapp.com) הוא אתר קהילתי חינמי למציאת מקומות ונותני שירות בגבעתיים: גנים ומסגרות לילדים,
+        GiveMyTime (‏givemytimeapp.com) הוא אתר קהילתי חינמי למציאת מקומות ונותני שירות בגבעתיים: גנים ומסגרות לילדים,
         רופאים ומטפלים, טיפוח וטיפולים ועוד. האתר הוא פרויקט פרטי של {SITE_OWNER}, לא חברה, ואין בו פרסומות.
       </P>
       <P>במסמך הזה נסביר בפשטות איזה מידע נאסף, למה, איפה הוא נשמר, ומה אפשר לבקש מאיתנו.</P>

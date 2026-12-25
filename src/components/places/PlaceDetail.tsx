@@ -155,10 +155,10 @@ function ReviewSourceInfo() {
           <span className="block" style={{ marginTop: 4 }}>
             <strong>גם מספר הכוכבים הוא דירוג משוער</strong>: הוא נקבע אוטומטית לפי מה שנכתב, ולא על ידי ההורה עצמו, וייתכן שההורה היה נותן דירוג אחר.
           </span>
-          <span className="block" style={{ marginTop: 4 }}>זו דעה אישית של מי שכתב אותה, ולא בדיקה מקצועית או המלצה של GanMatch.</span>
+          <span className="block" style={{ marginTop: 4 }}>זו דעה אישית של מי שכתב אותה, ולא בדיקה מקצועית או המלצה של GiveMyTime.</span>
           <span className="block" style={{ marginTop: 4 }}>
             כתבתם את ההמלצה ורוצים לתקן או להסיר אותה, או שזה העסק שלכם?{" "}
-            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("בקשה לגבי המלצה ב-GanMatch")}`}
+            <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("בקשה לגבי המלצה ב-GiveMyTime")}`}
               style={{ color: "#9EC5FF", fontWeight: 700, textDecoration: "underline" }}>פנו אלינו</a>
           </span>
         </span>,
@@ -1117,7 +1117,7 @@ export function PlaceDetail({ place, onClose, isSaved = false, onToggleSave, ale
         {/* WhatsApp: only for Israeli mobile numbers (landlines can't receive it) */}
         {(() => {
           // A message TO the place (not a share): the prefilled text names it, and the button says so
-          const wa = whatsappLink(place.phone, `שלום, ראיתי את ${place.name} ב-GanMatch`);
+          const wa = whatsappLink(place.phone, `שלום, ראיתי את ${place.name} ב-GiveMyTime`);
           return wa ? (
             <a href={wa} target="_blank" rel="noopener noreferrer" data-track="whatsapp" aria-label="שליחת הודעה בוואטסאפ למקום" title="שליחת הודעה בוואטסאפ למקום"
               className="flex items-center justify-center"

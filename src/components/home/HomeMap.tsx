@@ -1455,7 +1455,7 @@ function SavedScreen({
       <div style={{ background: "#fff", flexShrink: 0, padding: "6px 20px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div className="flex items-center gap-2">
           {onBack ? <PanelBackButton onBack={onBack} /> : (
-            <img src="/app-icon.png" alt="GanMatch" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.12)" }} />
+            <img src="/app-icon.png" alt="GiveMyTime" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.12)" }} />
           )}
           <div>
             <div className="font-hebrew" style={{ fontSize: 12, color: "#8A95A8", fontWeight: 500, lineHeight: 1.1 }}>מקומות שמורים</div>
@@ -1581,7 +1581,7 @@ function ProfileScreen({
         <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(300px 200px at 90% 10%,rgba(200,162,75,.3),transparent 60%)" }} />
         <div className="flex items-center gap-3.5 relative">
           {onBack ? <PanelBackButton onBack={onBack} /> : (
-            <img src="/app-icon.png" alt="GanMatch" className="shrink-0" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.3)", opacity: 0.9 }} />
+            <img src="/app-icon.png" alt="GiveMyTime" className="shrink-0" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 2px 8px rgba(10,43,107,.3)", opacity: 0.9 }} />
           )}
           <div className="flex items-center justify-center shrink-0" style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg,#E59A2C,#C8A24B)", color: "#fff", fontSize: 22, fontWeight: 800, border: "3px solid rgba(255,255,255,.3)" }}>
             {initial}
@@ -1660,7 +1660,7 @@ function ProfileScreen({
         <ProfileListCard
           icon={<Info style={{ width: 18, height: 18 }} />}
           iconBg="linear-gradient(135deg,#0A2B6B,#1F5BB5)"
-          title="אודות GanMatch"
+          title="אודות GiveMyTime"
           sub="סרטון קצר, מאיפה המידע, ופרטיות"
           onClick={() => (window.location.href = "/about")}
         />

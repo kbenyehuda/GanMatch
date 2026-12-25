@@ -6,8 +6,8 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { LegalLinks } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  title: "אודות | GanMatch",
-  description: "מה זה GanMatch, איך זה עובד, מאיפה המידע מגיע, ואיך אפשר לעזור.",
+  title: "אודות | GiveMyTime",
+  description: "מה זה GiveMyTime, איך זה עובד, מאיפה המידע מגיע, ואיך אפשר לעזור.",
 };
 
 const CATEGORY_CHIPS = [
@@ -103,11 +103,11 @@ export default function AboutPage() {
           <div className="flex flex-col items-center text-center" style={{ padding: "0 8px" }}>
             <img
               src="/app-icon.png"
-              alt="GanMatch"
+              alt="GiveMyTime"
               style={{ width: 76, height: 76, borderRadius: 20, objectFit: "cover", boxShadow: "0 12px 28px rgba(10,43,107,.4)", marginBottom: 18 }}
             />
             <h1 className="font-hebrew" style={{ fontSize: 26, fontWeight: 800, color: "#fff", marginBottom: 8 }}>
-              GanMatch
+              GiveMyTime
             </h1>
             <p className="font-hebrew" style={{ fontSize: 14, color: "rgba(255,255,255,.75)", maxWidth: 340, lineHeight: 1.7 }}>
               כל המקומות הכי טובים בגבעתיים — ישר מהשכנים שלכם 👋

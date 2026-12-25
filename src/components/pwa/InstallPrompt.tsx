@@ -173,7 +173,7 @@ export function InstallPrompt({ engaged, suppressed = false }: { engaged: boolea
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-192.png" alt="" width={44} height={44} style={{ borderRadius: 11, flexShrink: 0, background: "#fff" }} />
         <div className="flex-1 min-w-0">
-          <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.3 }}>הוסיפו את GanMatch למסך הבית</div>
+          <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.3 }}>הוסיפו את GiveMyTime למסך הבית</div>
           <div style={{ fontSize: 12.5, lineHeight: 1.4, opacity: 0.85, marginTop: 1 }}>נפתח כמו אפליקציה, בלחיצה אחת, ונשארים מחוברים</div>
         </div>
         <button

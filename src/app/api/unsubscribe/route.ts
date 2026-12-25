@@ -17,7 +17,7 @@ async function handle(req: Request, asPage: boolean) {
   if (!url || !serviceKey) return NextResponse.json({ error: "Supabase config missing" }, { status: 500 });
 
   const page = (msg: string, status = 200) => new NextResponse(
-    `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GanMatch</title></head>`
+    `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GiveMyTime</title></head>`
     + `<body style="font-family:Arial,sans-serif;max-width:420px;margin:60px auto;padding:0 16px;text-align:center;color:#0A2B6B"><h2>${msg}</h2><p><a href="/">חזרה לאתר</a></p></body></html>`,
     { status, headers: { "content-type": "text/html; charset=utf-8" } });
 

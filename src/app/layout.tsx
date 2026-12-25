@@ -24,20 +24,20 @@ const jakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "GanMatch | גני ילדים, משפחתונים והמלצות בגבעתיים",
+  title: "GiveMyTime | גני ילדים, משפחתונים והמלצות בגבעתיים",
   description: "המלצות של הורים מגבעתיים על גני ילדים, משפחתונים, מעונות, צהרונים וחוגים — וגם רופאים וטיפוח וטיפולים. הכול על מפה אחת.",
   openGraph: {
-    title: "GanMatch | גני ילדים, משפחתונים והמלצות בגבעתיים",
+    title: "GiveMyTime | גני ילדים, משפחתונים והמלצות בגבעתיים",
     description: "המלצות של הורים מגבעתיים על גני ילדים, משפחתונים, מעונות, צהרונים וחוגים — וגם רופאים וטיפוח וטיפולים. הכול על מפה אחת.",
     locale: "he_IL",
     type: "website",
     images: [{ url: "/og/kids", width: 1200, height: 630 }],
   },
-  applicationName: "GanMatch",
+  applicationName: "GiveMyTime",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "GanMatch",
+    title: "GiveMyTime",
     statusBarStyle: "default",
   },
 };

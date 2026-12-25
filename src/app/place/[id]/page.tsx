@@ -13,18 +13,18 @@ export async function generateMetadata({
   params: { id: string };
 }): Promise<Metadata> {
   const { id } = params;
-  if (!UUID_RE.test(id)) return { title: "GanMatch" };
+  if (!UUID_RE.test(id)) return { title: "Give My Time" };
 
   const place = await getCachedPlaceById(id);
   if (!place) {
     return {
-      title: "מקום לא נמצא | GanMatch",
+      title: "מקום לא נמצא | Give My Time",
       description: "הקישור אינו תקין או שהמקום הוסר.",
     };
   }
 
   const categoryLabel = PLACE_CATEGORY_LABELS[place.place_category];
-  const title = `${place.name} | GanMatch`;
+  const title = `${place.name} | Give My Time`;
   const description = [categoryLabel, place.address, place.description]
     .filter(Boolean)
     .join(" · ")

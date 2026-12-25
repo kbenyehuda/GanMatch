@@ -9,7 +9,7 @@ import { tryNavigatorShare } from "@/lib/native-share";
 import { placeTypeLabel } from "@/lib/place-type";
 
 const MAX_SHARED = 3;
-const TITLE = "מקומות ששמרתי ב-GanMatch";
+const TITLE = "מקומות ששמרתי ב-GiveMyTime";
 
 function listMessage(places: Place[]): string {
   const rows = places.map((p) => {
