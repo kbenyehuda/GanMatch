@@ -160,7 +160,8 @@ function SortSheet({ sort, onSelect, onClose }: { sort: SortOption; onSelect: (s
           </button>
         </div>
         {/* Options */}
-        <div className="flex-1 overflow-y-auto" style={{ padding: "0 20px calc(32px + env(safe-area-inset-bottom))", overscrollBehavior: "contain" }}>
+        {/* Phone: leave room for the bottom bar, which is drawn above this sheet */}
+        <div className="flex-1 overflow-y-auto px-5 pb-[calc(96px+var(--safe-bottom,0px))] md:pb-8" style={{ overscrollBehavior: "contain" }}>
           {SORT_OPTIONS.map((opt, i) => (
             <button key={opt.id} type="button" onClick={() => { onSelect(opt.id); onClose(); }}
               className="w-full text-start flex items-center gap-3.5"
