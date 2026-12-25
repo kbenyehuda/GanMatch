@@ -111,8 +111,8 @@ function MapPeekSheet({
           <img src={place.photos[0]} alt="" className="shrink-0" style={{ width: 56, height: 56, borderRadius: 14, objectFit: "cover" }} />
         )}
 
-        {/* Info */}
-        <div className="flex-1 min-w-0">
+        {/* Info. With no photo the close button sits over this corner, so keep the text clear of it */}
+        <div className="flex-1 min-w-0" style={{ paddingInlineStart: place.photos?.[0] ? 0 : 20 }}>
           <h5 className="font-hebrew" style={{ fontSize: 15, fontWeight: 700, color: "#0F1A2E", marginBottom: 2, lineHeight: 1.25 }}>
             {place.name}
           </h5>
