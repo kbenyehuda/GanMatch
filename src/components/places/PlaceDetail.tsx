@@ -193,7 +193,9 @@ function ReviewCard({ review, place, helpfulIds, onHelpful, currentUserId, onCon
             <span className="font-hebrew font-bold" style={{ fontSize: 13, color: "#0F1A2E" }}>{name}</span>
             {review.reviewer_public_name === WHATSAPP_REVIEWER_NAME && <ReviewSourceInfo />}
           </div>
-          <div className="font-hebrew" style={{ fontSize: 12, color: "#8A95A8" }}>{date}</div>
+          <div className="font-hebrew" style={{ fontSize: 12, color: "#8A95A8" }}>
+            {review.reviewer_public_name === WHATSAPP_REVIEWER_NAME ? `מקבוצת ווטסאפ · ${date}` : date}
+          </div>
         </div>
         {/* Published recommendations get no badge. A held one is returned only to its writer, so they see it's waiting. */}
         {review.check_status === "held" && (
