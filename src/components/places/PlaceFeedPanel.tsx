@@ -47,10 +47,20 @@ const SORT_OPTIONS: { id: SortOption; label: string; sub: string; icon: React.Re
 
 // ─── Sort ─────────────────────────────────────────────────────────────────────
 
+// A place's score for sorting: its average, pulled toward a cautious starting value until
+// enough people have recommended it. So twenty recommendations averaging 4.8 rank above a single 5.
+// Only positive recommendations are published, so the average alone says little.
+const PRIOR_RATING = 3.5;
+const PRIOR_WEIGHT = 3;
+
+function rankScore(p: Place): number {
+  if (p.avg_rating == null) return -1;
+  return (PRIOR_RATING * PRIOR_WEIGHT + p.avg_rating * p.rec_count) / (PRIOR_WEIGHT + p.rec_count);
+}
+
 function sortPlaces(places: Place[], sort: SortOption, userLoc: { lon: number; lat: number } | null): Place[] {
   const arr = [...places];
   switch (sort) {
-    case "rating": return arr.sort((a, b) => (b.avg_rating ?? -1) - (a.avg_rating ?? -1));
     case "most_recs":
       return arr.sort((a, b) => (b.rec_count - a.rec_count) || ((b.avg_rating ?? -1) - (a.avg_rating ?? -1)));
     case "nearest":
@@ -61,15 +71,10 @@ function sortPlaces(places: Place[], sort: SortOption, userLoc: { lon: number; l
         return da - db;
       });
     case "newest": return arr; // rely on server order
+    case "rating":
     case "top":
-    default: {
-      return arr.sort((a, b) => {
-        const ra = a.avg_rating ?? -1;
-        const rb = b.avg_rating ?? -1;
-        if (rb !== ra) return rb - ra;
-        return b.rec_count - a.rec_count;
-      });
-    }
+    default:
+      return arr.sort((a, b) => (rankScore(b) - rankScore(a)) || (b.rec_count - a.rec_count));
   }
 }
 
