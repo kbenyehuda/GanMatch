@@ -324,11 +324,14 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
   const [userLocation, setUserLocation] = useState<{ lon: number; lat: number } | null>(null);
 
   // ── Saved places (localStorage) ──────────────────────────────────────────────
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try { const s = window.localStorage.getItem("gmt_saved"); return s ? new Set(JSON.parse(s)) : new Set(); }
-    catch { return new Set(); }
-  });
+  // Read after the first draw: a shared place page is drawn on the server, which has no saved places.
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      const s = window.localStorage.getItem("gmt_saved");
+      if (s) setSavedIds((prev) => new Set<string>(Array.from(prev).concat(JSON.parse(s))));
+    } catch {}
+  }, []);
   // Signed-in people also keep their hearts in the database (works across devices, and lets them
   // switch on email updates per place). Guests stay browser-only.
   const [alertIds, setAlertIds] = useState<Set<string>>(new Set());
@@ -393,11 +396,13 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
   }, [user, followsApi]);
 
   // ── Saved-place progress (contacted / visited / applied) ────────────────────
-  const [savedProgress, setSavedProgress] = useState<Record<string, PlaceProgress>>(() => {
-    if (typeof window === "undefined") return {};
-    try { const s = window.localStorage.getItem("gmt_saved_progress"); return s ? JSON.parse(s) : {}; }
-    catch { return {}; }
-  });
+  const [savedProgress, setSavedProgress] = useState<Record<string, PlaceProgress>>({});
+  useEffect(() => {
+    try {
+      const s = window.localStorage.getItem("gmt_saved_progress");
+      if (s) setSavedProgress(JSON.parse(s));
+    } catch {}
+  }, []);
   const togglePlaceProgress = useCallback((id: string, key: keyof PlaceProgress) => {
     setSavedProgress(prev => {
       const cur = prev[id] ?? {};

@@ -45,9 +45,12 @@ export function ShareSavedList({ places }: { places: Place[] }) {
   const chosen = needsPick ? places.filter((p) => picked.includes(p.id)) : places;
 
   const toggle = (id: string) =>
-    setPicked(chosen.some((p) => p.id === id)
-      ? chosen.filter((p) => p.id !== id).map((p) => p.id)
-      : [...chosen.map((p) => p.id), id]);
+    setPicked((prev) => {
+      // Drop picks that are no longer saved before counting.
+      const current = prev.filter((x) => places.some((p) => p.id === x));
+      if (current.includes(id)) return current.filter((x) => x !== id);
+      return current.length < MAX_SHARED ? [...current, id] : current;
+    });
 
   const buttonClass = "font-hebrew flex w-full items-center justify-center gap-2 disabled:opacity-50";
   const buttonStyle = { minHeight: 44, borderRadius: 12, border: 0, background: "#1F5BB5", color: "#fff", fontSize: 14, fontWeight: 800, cursor: "pointer" } as const;

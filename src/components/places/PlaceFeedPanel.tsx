@@ -232,7 +232,9 @@ export function PlaceFeedPanel({
   useBackClose(showSortSheet, () => setShowSortSheet(false));
   useBackClose(showProfileMenu, () => setShowProfileMenu(false));
 
-  const greeting = useMemo(() => getGreeting(), []);
+  // The hour differs between the server and the browser, so the greeting waits for the browser.
+  const [greeting, setGreeting] = useState("");
+  useEffect(() => setGreeting(getGreeting()), []);
   const userInitial = user?.email?.[0]?.toUpperCase() ?? "א";
 
   const handleSignIn = () => signInWithGoogle();
