@@ -102,7 +102,7 @@ export async function sendFollowAlerts(
         headers: { "List-Unsubscribe": `<${unsubUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
         html: `<div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.5;">
           <h2>יש חדש במקומות שלכם</h2>${blocks}
-          <p style="margin-top:24px;font-size:12px;color:#667">קיבלתם את המייל כי הפעלתם עדכונים במייל, או כי אתם בעלי המקום ב-GiveMyTime.
+          <p style="margin-top:24px;font-size:12px;color:#667">קיבלתם את המייל כי הפעלתם עדכונים במייל, או כי אתם בעלי המקום ב-GanMatch.
           <a href="${unsubUrl}">להפסקת העדכונים במייל</a></p></div>`,
       });
       if (error) { console.error("[follow-alerts] send failed:", userId, error); failed++; } else sent++;

@@ -82,7 +82,7 @@ export async function POST(req: Request) {
       await new Resend(key).emails.send({
         from,
         to: user.email,
-        subject: "החשבון שלך ב-GiveMyTime יימחק",
+        subject: "החשבון שלך ב-GanMatch יימחק",
         html: `<div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.6;">
           <p>קיבלנו את הבקשה למחוק את החשבון שלך.</p>
           <p>${keepReviews ? "ההמלצות שכתבת יישארו באתר בעילום שם." : "ההמלצות שכתבת נמחקו."}</p>

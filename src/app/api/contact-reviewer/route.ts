@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   });
 
   let reviewerUserId: string;
-  let targetName = "GiveMyTime";
+  let targetName = "GanMatch";
   let targetLine = "";
 
   if (effectiveKind === "place") {
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     reviewerUserId = review.user_id;
-    targetName = place?.name ?? "GiveMyTime";
+    targetName = place?.name ?? "GanMatch";
     targetLine = place?.address ?? "";
 
     await supabaseAdmin.from("place_review_contact_messages").insert({
@@ -121,7 +121,7 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     reviewerUserId = review.user_id;
-    targetName = gan?.name_he ?? "GiveMyTime";
+    targetName = gan?.name_he ?? "GanMatch";
     targetLine = [gan?.city, gan?.address].filter(Boolean).join(", ");
 
     await supabaseAdmin.from("review_contact_messages").insert({
@@ -149,17 +149,17 @@ export async function POST(req: Request) {
   ].filter(Boolean).join("\n");
 
   const resend = new Resend(cfg.resendApiKey);
-  const subject = `הודעה על ההמלצה שלך ב-GiveMyTime (${targetName})`;
+  const subject = `הודעה על ההמלצה שלך ב-GanMatch (${targetName})`;
   const replyNotice =
     "לתשומת ליבך: אם תשיבו למייל זה, כתובת האימייל שלכם תיחשף לשולח ההודעה הזה בלבד — לא תפורסם ולא תישלח לאף אחד אחר.";
-  const text = `מישהו שלח לך הודעה דרך GiveMyTime לגבי ההמלצה שפרסמת על: ${targetName}\n${
+  const text = `מישהו שלח לך הודעה דרך GanMatch לגבי ההמלצה שפרסמת על: ${targetName}\n${
     targetLine ? `\n${targetLine}\n` : "\n"
   }${ownerLine ? `\n${ownerLine}\n` : ""}\nההודעה:\n${messageText.trim()}\n\nאפשר להשיב ישירות למייל הזה כדי לענות לשולח.\n\n${replyNotice}`;
 
   const html = `
     <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.5;">
       <h2>הודעה חדשה על ההמלצה שלך</h2>
-      <p>מישהו שלח לך הודעה דרך GiveMyTime לגבי ההמלצה שפרסמת על:</p>
+      <p>מישהו שלח לך הודעה דרך GanMatch לגבי ההמלצה שפרסמת על:</p>
       <p><strong>${escapeHtml(targetName)}</strong></p>
       ${targetLine ? `<p style="color:#666">${escapeHtml(targetLine)}</p>` : ""}
       <hr />
@@ -173,7 +173,7 @@ export async function POST(req: Request) {
       <p style="color:#8A6D00; background:#FFF7E0; border-radius:6px; padding:8px 10px; font-size:13px;">${escapeHtml(
         replyNotice
       )}</p>
-      <p style="color:#666; font-size:12px;">נשלח דרך GiveMyTime. כתובת הממליץ לא נחשפה לשולח.</p>
+      <p style="color:#666; font-size:12px;">נשלח דרך GanMatch. כתובת הממליץ לא נחשפה לשולח.</p>
     </div>
   `;
 

@@ -3,7 +3,7 @@ import { LegalPage, Section, List, P, SITE_OWNER } from "@/components/legal/Lega
 import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "הצהרת נגישות | GiveMyTime",
+  title: "הצהרת נגישות | GanMatch",
   description: "מה עשינו כדי שהאתר יהיה נגיש, מה עדיין לא מושלם, ואיך פונים אלינו.",
 };
 
@@ -13,7 +13,7 @@ export default function AccessibilityPage() {
   const mail = <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#1F5BB5", fontWeight: 700 }}>{CONTACT_EMAIL}</a>;
   return (
     <LegalPage title="הצהרת נגישות" updated="30 באוקטובר 2026">
-      <P>GiveMyTime הוא אתר קהילתי חינמי שמופעל על ידי אדם פרטי, ללא מחזור הכנסות. חשוב לנו שכל השכנים יוכלו להשתמש בו, כולל אנשים עם מוגבלות.</P>
+      <P>GanMatch הוא אתר קהילתי חינמי שמופעל על ידי אדם פרטי, ללא מחזור הכנסות. חשוב לנו שכל השכנים יוכלו להשתמש בו, כולל אנשים עם מוגבלות.</P>
 
       <Section title="מה עשינו">
         <List>

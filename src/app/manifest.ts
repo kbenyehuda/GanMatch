@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GiveMyTime | גבעתיים",
-    short_name: "GiveMyTime",
+    name: "GanMatch | גבעתיים",
+    short_name: "GanMatch",
     description: "גלו מקומות, שירותים ועסקים מומלצים בגבעתיים.",
     id: "/",
     start_url: "/",
