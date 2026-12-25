@@ -10,8 +10,8 @@ export function contactMailto(subject: string, body: string): string {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** The place's public link, for report emails. Fixed, so server and browser render the same href. */
-function placeUrl(placeId: string): string {
+/** The place's public link, for report emails and shared lists. Fixed, so server and browser render the same href. */
+export function placeUrl(placeId: string): string {
   return `https://www.givemytimeapp.com/place/${placeId}`;
 }
 

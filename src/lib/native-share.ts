@@ -17,19 +17,17 @@ function canTryShare(data: ShareData): boolean {
 export async function tryNavigatorShare(options: {
   title: string;
   text: string;
-  url: string;
+  /** Leave out when the links are already inside the text (a list of places). */
+  url?: string;
 }): Promise<NativeShareOutcome> {
   if (typeof navigator === "undefined" || typeof navigator.share !== "function") {
     return "unavailable";
   }
 
   const { title, text, url } = options;
-  const candidates: ShareData[] = [
-    { title, text, url },
-    { text: `${text}\n\n${url}` },
-    { title, url },
-    { url },
-  ];
+  const candidates: ShareData[] = url
+    ? [{ title, text, url }, { text: `${text}\n\n${url}` }, { title, url }, { url }]
+    : [{ title, text }, { text }];
 
   for (const data of candidates) {
     if (!canTryShare(data)) continue;

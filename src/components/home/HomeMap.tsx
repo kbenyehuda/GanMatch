@@ -12,6 +12,7 @@ import { PlaceDetail } from "@/components/places/PlaceDetail";
 import { NoPinChip } from "@/components/places/NoPinNotice";
 import { hasNoPin, kidsTypeOf, KIDS_GAN_TYPE } from "@/lib/apply-place-filters";
 import { PlaceCard } from "@/components/places/PlaceCard";
+import { ShareSavedList } from "@/components/places/ShareSavedList";
 import { AddPlaceModal } from "@/components/places/AddPlaceModal";
 import { RequestLocationChangeModal } from "@/components/places/RequestLocationChangeModal";
 import { DeleteAccountModal, DeletionScheduledNotice, announceAccountDeletion } from "@/components/auth/AccountDeletion";
@@ -1478,6 +1479,7 @@ function SavedScreen({
                 {saved.length} מקומות שמורים
               </h3>
             </div>
+            <ShareSavedList places={saved} />
             {saved.map(place => (
               <div key={place.id}>
                 <PlaceCard

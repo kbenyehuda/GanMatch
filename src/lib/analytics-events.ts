@@ -12,6 +12,7 @@ export const ANALYTICS_EVENT_LABELS: Record<string, string> = {
   website: "Website",
   navigate: "Navigate",
   share: "Share",
+  share_list: "Sent a saved list",
   save: "Saved to favorites",
   reviews_seen: "Read the reviews",
   review_start: "Started a review",
