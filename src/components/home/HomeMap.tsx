@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer } from "@/components/map/MapContainer";
 import { AuthButton } from "@/components/auth/AuthButton";
-import { ConnectionGate, SKIP_LOGIN_STORAGE_KEY } from "@/components/auth/ConnectionGate";
 import { signInWithGoogle, takeReturnPath } from "@/lib/sign-in";
 import { takeAddReopen } from "@/lib/add-place-draft";
-import { IntroOverlay, INTRO_SEEN_STORAGE_KEY } from "@/components/home/IntroOverlay";
 import { PlaceFeedPanel } from "@/components/places/PlaceFeedPanel";
 import { CategoryTabs, FilterPills } from "@/components/places/CategoryFilterBar";
 import { buildFacets, setFacetValues, clearCategoryFilters, applyFacetFilters, pinFacetKey } from "@/components/places/filter-facets";
@@ -301,8 +299,7 @@ export interface HomeMapProps {
 
 export function HomeMap({ seedPlace = null }: HomeMapProps) {
   const { user, loading } = useSession();
-  const [skipLogin, setSkipLogin] = useState<boolean | null>(null);
-  const [seenIntro, setSeenIntro] = useState<boolean | null>(null);
+  const [mounted, setMounted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(() => seedPlace ?? null);
@@ -533,14 +530,7 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
     return () => clearTimeout(t);
   }, [seedPlace, addPlace]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      setSkipLogin(window.localStorage.getItem(SKIP_LOGIN_STORAGE_KEY) === "1");
-    } catch {
-      setSkipLogin(false);
-    }
-  }, []);
+  useEffect(() => setMounted(true), []);
 
   // Google sign-in always lands on "/"; go back to the page it started from (e.g. a shared place).
   useEffect(() => {
@@ -548,15 +538,6 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
     const path = takeReturnPath();
     if (path && path !== window.location.pathname + window.location.search) window.location.replace(path);
   }, [user]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      setSeenIntro(window.localStorage.getItem(INTRO_SEEN_STORAGE_KEY) === "1");
-    } catch {
-      setSeenIntro(true);
-    }
-  }, []);
 
   useEffect(() => {
     if (!supabase || !user) { setIsAdmin(false); return; }
@@ -770,36 +751,14 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
   const [openedPlace, setOpenedPlace] = useState(false);
   useEffect(() => { if (detailPlace && detailPlace.id !== seedPlace?.id) setOpenedPlace(true); }, [detailPlace, seedPlace?.id]);
 
-  // ─── Auth gate ──────────────────────────────────────────────────────────────
-  // Shared place links skip the intro and the sign-in screen; a soft banner offers sign-in instead.
-
-  if (seenIntro === null && !seedPlace) return <ConnectionGate loading />;
-  if (seenIntro === false && !seedPlace) {
-    return (
-      <IntroOverlay
-        onContinue={() => {
-          try { window.localStorage.setItem(INTRO_SEEN_STORAGE_KEY, "1"); }
-          finally { setSeenIntro(true); }
-        }}
-      />
-    );
-  }
-  if ((loading || skipLogin === null) && !seedPlace) return <ConnectionGate loading />;
-  if (!user && !skipLogin && !seedPlace) {
-    return (
-      <ConnectionGate
-        onSkip={() => {
-          try { window.localStorage.setItem(SKIP_LOGIN_STORAGE_KEY, "1"); }
-          finally { setSkipLogin(true); }
-        }}
-      />
-    );
-  }
-
   // ─── Render ──────────────────────────────────────────────────────────────────
 
   const showPeek = activeTab === "map" && (selectedPlace || selectedClusterPlaces);
-  const showShareBanner = !!seedPlace && !loading && !user && skipLogin === false && !shareBannerClosed;
+  const showShareBanner = !!seedPlace && !loading && !user && !shareBannerClosed;
+
+  // No intro or sign-in screen: everyone lands on the places. The home page waits for the browser
+  // before drawing (the greeting and saved places differ from the server's copy).
+  if (!mounted && !seedPlace) return <div className="min-h-[100dvh] w-full bg-[#F5F6FA]" />;
 
   return (
     <div className="relative w-full h-screen min-h-[100dvh] overflow-hidden bg-[#F5F6FA]" dir="rtl">
@@ -893,9 +852,8 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
                 isAdmin={isAdmin}
                 onGoSaved={() => setPanelView("saved")}
                 onLogout={async () => {
+                  if (!user) { await signInWithGoogle(); return; }
                   await supabase?.auth.signOut();
-                  try { window.localStorage.removeItem(SKIP_LOGIN_STORAGE_KEY); } catch {}
-                  setSkipLogin(false);
                   setPanelView("feed");
                 }}
                 onBack={() => setPanelView("feed")}
@@ -1146,9 +1104,8 @@ export function HomeMap({ seedPlace = null }: HomeMapProps) {
             isAdmin={isAdmin}
             onGoSaved={() => setActiveTab("saved")}
             onLogout={async () => {
+              if (!user) { await signInWithGoogle(); return; }
               await supabase?.auth.signOut();
-              try { window.localStorage.removeItem(SKIP_LOGIN_STORAGE_KEY); } catch {}
-              setSkipLogin(false);
               setActiveTab("home");
             }}
           />
@@ -1707,7 +1664,7 @@ function ProfileScreen({
           className="w-full font-hebrew flex items-center justify-center gap-2"
           style={{ marginTop: 24, padding: "14px 20px", borderRadius: 16, background: "none", border: "1.5px solid #E5E9F0", fontSize: 14, fontWeight: 700, color: user ? "#E53E3E" : "#0A2B6B", cursor: "pointer" }}
         >
-          {/* A guest has no account to sign out of — the same action just takes them back to the sign-in screen. */}
+          {/* A guest has no account to sign out of — the same button signs them in. */}
           {user ? (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18 }}>
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -1723,6 +1680,11 @@ function ProfileScreen({
           )}
           {user ? "התנתקות" : "התחברות"}
         </button>
+        {!user && (
+          <p className="font-hebrew" style={{ marginTop: 10, fontSize: 12, color: "#8A95A8", textAlign: "center", lineHeight: 1.6 }}>
+            בהתחברות אתם מסכימים ל<a href="/terms" style={{ textDecoration: "underline" }}>תנאי השימוש</a> ול<a href="/privacy" style={{ textDecoration: "underline" }}>מדיניות הפרטיות</a>.
+          </p>
+        )}
         {user && (
           <button type="button" onClick={() => setShowDelete(true)} className="w-full font-hebrew"
             style={{ marginTop: 14, background: "none", border: 0, fontSize: 12.5, color: "#8A95A8", textDecoration: "underline", cursor: "pointer" }}>
