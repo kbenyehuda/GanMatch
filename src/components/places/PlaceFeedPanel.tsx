@@ -5,6 +5,7 @@ import { Search, X, ChevronDown, LogOut, LogIn, Heart, Smartphone } from "lucide
 import { isAppAdded, checkAlreadyInstalled, onInstallAvailabilityChange, requestInstallBanner } from "@/lib/install-prompt";
 import type { Place, PlaceCategory } from "@/types/places";
 import { searchPlacesByText } from "@/lib/place-search";
+import { kidsTypeOf, KIDS_GAN_TYPE } from "@/lib/apply-place-filters";
 import { PlaceCard } from "./PlaceCard";
 import { CategoryTabs, FilterPills } from "./CategoryFilterBar";
 import type { Facet } from "./filter-facets";
@@ -72,10 +73,26 @@ function sortPlaces(places: Place[], sort: SortOption, userLoc: { lon: number; l
       });
     case "newest": return arr; // rely on server order
     case "rating":
+      return arr.sort(byRank);
     case "top":
     default:
-      return arr.sort((a, b) => (rankScore(b) - rankScore(a)) || (b.rec_count - a.rec_count));
+      return ganimFirst(arr.sort(byRank));
   }
+}
+
+function byRank(a: Place, b: Place): number {
+  return (rankScore(b) - rankScore(a)) || (b.rec_count - a.rec_count);
+}
+
+// Ganim come first among the kids places. Only the positions already held by kids places are
+// refilled, so doctors and cosmetics stay where their score put them in a mixed list.
+// (A "gan first" rule inside the comparator would contradict itself once categories mix.)
+function ganimFirst(sorted: Place[]): Place[] {
+  const isGan = (p: Place) => kidsTypeOf(p) === KIDS_GAN_TYPE;
+  const kids = sorted.filter((p) => p.place_category === "kids");
+  const ordered = [...kids.filter(isGan), ...kids.filter((p) => !isGan(p))];
+  let next = 0;
+  return sorted.map((p) => (p.place_category === "kids" ? ordered[next++] : p));
 }
 
 // ─── Greeting ─────────────────────────────────────────────────────────────────
